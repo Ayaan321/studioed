@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trigonometry Kit</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f1efe9;
+    --border: rgba(0,0,0,0.10);
+    --border-med: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a94;
+    --accent: #185FA5;
+    --accent-light: #E6F1FB;
+    --accent-mid: #378ADD;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16161a;
+      --surface: #1e1e24;
+      --surface2: #26262e;
+      --border: rgba(255,255,255,0.09);
+      --border-med: rgba(255,255,255,0.16);
+      --text: #e8e8e2;
+      --text2: #9a9a94;
+      --text3: #5a5a58;
+      --accent: #378ADD;
+      --accent-light: #0C2840;
+      --accent-mid: #185FA5;
+      --green: #639922;
+      --green-light: #17340a;
+      --amber: #EF9F27;
+      --amber-light: #412402;
+      --red: #E24B4A;
+      --red-light: #501313;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  header h1 { font-size: 18px; font-weight: 600; color: var(--text); }
+  header p  { font-size: 13px; color: var(--text2); margin-top: 1px; }
+
+  .main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .tabs {
+    display: flex; gap: 6px; margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 7px 18px; border-radius: 100px;
+    border: 1px solid var(--border-med);
+    background: var(--surface); cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    color: var(--text2); transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.6rem;
+  }
+
+  .intro {
+    font-size: 14px; color: var(--text2); margin-bottom: 1.25rem;
+    max-width: 640px; line-height: 1.65;
+  }
+  .intro strong { color: var(--text); font-weight: 600; }
+
+  .controls {
+    display: flex; align-items: center; gap: 14px;
+    margin: 0.75rem 0 1rem; flex-wrap: wrap;
+  }
+  .controls label { font-size: 13px; color: var(--text2); font-weight: 500; }
+  .controls input[type=range] {
+    flex: 1; min-width: 160px; accent-color: var(--accent);
+    height: 4px; cursor: pointer;
+  }
+  .val-badge {
+    min-width: 60px; text-align: center; font-size: 13px; font-weight: 600;
+    padding: 5px 12px; border-radius: 100px;
+    background: var(--accent-light); color: var(--accent);
+  }
+
+  .graph-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    margin: 0.5rem 0 1rem;
+    overflow: hidden;
+  }
+
+  canvas { display: block; width: 100% !important; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px; margin-top: 0.75rem;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px; text-align: center;
+  }
+  .ic-label { font-size: 11px; color: var(--text3); margin-bottom: 5px; font-weight: 500; }
+  .ic-val { font-size: 17px; font-weight: 600; color: var(--text); font-family: 'Courier New', monospace; }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px; margin-top: 1.25rem;
+  }
+
+  .eq-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+  .eq-box code {
+    font-family: 'Courier New', monospace;
+    font-size: 14px; color: var(--text);
+    display: block; margin-bottom: 4px;
+  }
+  .eq-box .eq-note { font-size: 12px; color: var(--text2); }
+
+  .pill-row { display: flex; gap: 7px; flex-wrap: wrap; margin: 0.75rem 0; }
+  .pill {
+    padding: 5px 14px; border-radius: 100px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border-med);
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+    background: var(--surface);
+  }
+  .pill:hover:not(.active-pill) { background: var(--surface2); }
+  .pill.active-pill { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+
+  .spec-table-wrap {
+    overflow-x: auto;
+    margin-top: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .spec-table-wrap table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px; font-family: 'Courier New', monospace;
+  }
+  .spec-table-wrap th {
+    padding: 8px 12px; text-align: left; font-weight: 600;
+    color: var(--text2); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .spec-table-wrap td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .spec-table-wrap tr:last-child td { border-bottom: none; }
+  .spec-table-wrap tr:hover td { background: var(--surface2); }
+
+  .eq-display {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px; margin: 0.75rem 0;
+    font-family: 'Courier New', monospace;
+    font-size: 16px; color: var(--text); font-weight: 600;
+  }
+
+  .step-row {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 14px; margin: 6px 0;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-text { font-size: 14px; color: var(--text); line-height: 1.6; }
+  .step-text strong { color: var(--accent); font-weight: 600; }
+
+  .astc-box {
+    margin-top: 1rem;
+    background: var(--accent-light);
+    border: 1px solid rgba(24,95,165,0.2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+  .astc-box .astc-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .astc-box .astc-body { font-size: 13px; color: var(--text2); }
+
+  .quiz-section { margin-top: 1.5rem; }
+  .quiz-q { font-size: 14px; color: var(--text); margin-bottom: 10px; }
+  .quiz-q strong { color: var(--accent); font-family: 'Courier New', monospace; }
+
+  .quiz-row { display: flex; gap: 8px; align-items: center; }
+  .quiz-row input {
+    flex: 1; max-width: 180px;
+    font-size: 14px; font-family: 'Courier New', monospace;
+    padding: 9px 14px; border-radius: var(--radius);
+    border: 1px solid var(--border-med);
+    background: var(--surface); color: var(--text);
+    outline: none;
+  }
+  .quiz-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+
+  .btn {
+    padding: 9px 18px; border-radius: var(--radius);
+    border: 1px solid var(--border-med);
+    background: var(--surface); color: var(--text);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all 0.12s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border-med); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { opacity: 0.88; }
+
+  .feedback {
+    margin-top: 10px; padding: 10px 14px;
+    border-radius: var(--radius); font-size: 14px;
+    border: 1px solid transparent; min-height: 40px;
+  }
+  .feedback.correct { background: var(--green-light); color: var(--green); border-color: rgba(59,109,17,0.2); }
+  .feedback.wrong   { background: var(--red-light);   color: var(--red);   border-color: rgba(162,45,45,0.2); }
+  .feedback.empty   { background: var(--surface2); color: var(--text3); border-color: var(--border); }
+
+  footer {
+    text-align: center; padding: 2rem;
+    font-size: 12px; color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">θ</div>
+  <div>
+    <h1>Trigonometry Kit</h1>
+    <p>Reference Angles · Coterminal Angles · Trig Functions · Trig Equations</p>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('ref',this)">1 · Reference Angles</button>
+    <button class="tab" onclick="showPanel('cot',this)">2 · Coterminal Angles</button>
+    <button class="tab" onclick="showPanel('fn',this)">3 · Trig Functions</button>
+    <button class="tab" onclick="showPanel('eq',this)">4 · Trig Equations</button>
+  </div>
+
+  <!-- ========== MODULE 1: REFERENCE ANGLES ========== -->
+  <div id="panel-ref" class="panel active">
+    <div class="section-label">Module 1 — Reference Angles</div>
+    <p class="intro">A <strong>reference angle</strong> is the acute angle (≤ 90°) formed between the terminal side of θ and the x-axis. It's always positive and always the same trig values (up to sign) as the original angle. Drag the slider to explore any angle.</p>
+
+    <div class="controls">
+      <label>Angle θ</label>
+      <input type="range" min="0" max="360" value="130" id="ref-slider" oninput="drawRef()">
+      <span class="val-badge" id="ref-deg">130°</span>
+    </div>
+
+    <div class="graph-wrap">
+      <canvas id="ref-canvas" height="300"></canvas>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card"><div class="ic-label">Your angle θ</div><div class="ic-val" id="ref-theta">130°</div></div>
+      <div class="info-card"><div class="ic-label">Quadrant</div><div class="ic-val" id="ref-quad">II</div></div>
+      <div class="info-card"><div class="ic-label">Reference angle θ'</div><div class="ic-val" id="ref-refval">50°</div></div>
+      <div class="info-card"><div class="ic-label">Formula</div><div class="ic-val" id="ref-formula" style="font-size:13px">180° − θ</div></div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <div class="section-label">Quadrant rules</div>
+      <div class="rules-grid">
+        <div class="eq-box"><code>Q I: θ' = θ</code><div class="eq-note">Already acute — no change needed</div></div>
+        <div class="eq-box"><code>Q II: θ' = 180° − θ</code><div class="eq-note">Supplement to 180°</div></div>
+        <div class="eq-box"><code>Q III: θ' = θ − 180°</code><div class="eq-note">Subtract 180°</div></div>
+        <div class="eq-box"><code>Q IV: θ' = 360° − θ</code><div class="eq-note">Subtract from full rotation</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODULE 2: COTERMINAL ANGLES ========== -->
+  <div id="panel-cot" class="panel">
+    <div class="section-label">Module 2 — Coterminal Angles</div>
+    <p class="intro"><strong>Coterminal angles</strong> share the same terminal side on the unit circle. You get them by adding or subtracting any multiple of 360°. There are infinitely many coterminal angles for every direction.</p>
+
+    <div class="controls">
+      <label>Starting angle</label>
+      <input type="range" min="-360" max="720" value="60" id="cot-slider" oninput="drawCot()">
+      <span class="val-badge" id="cot-deg">60°</span>
+    </div>
+
+    <div class="graph-wrap">
+      <canvas id="cot-canvas" height="300"></canvas>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card"><div class="ic-label">Your angle</div><div class="ic-val" id="cot-base">60°</div></div>
+      <div class="info-card"><div class="ic-label">+ 360°</div><div class="ic-val" id="cot-plus">420°</div></div>
+      <div class="info-card"><div class="ic-label">− 360°</div><div class="ic-val" id="cot-minus">−300°</div></div>
+      <div class="info-card"><div class="ic-label">Standard (0–360°)</div><div class="ic-val" id="cot-std">60°</div></div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <div class="section-label">General formula</div>
+      <div class="eq-box">
+        <code>θ + 360°·n,  where n ∈ ℤ</code>
+        <div class="eq-note">Any integer n (positive, negative, or zero) produces a coterminal angle</div>
+      </div>
+    </div>
+
+    <div class="quiz-section">
+      <div class="section-label">Quick practice</div>
+      <div class="quiz-q">Find a <strong>positive</strong> coterminal angle for <strong id="cot-qval">−45°</strong></div>
+      <div class="quiz-row">
+        <input type="number" id="cot-ans" placeholder="your answer °">
+        <button class="btn btn-primary" onclick="checkCot()">Check</button>
+        <button class="btn" onclick="newCotQ()">New question ↻</button>
+      </div>
+      <div class="feedback empty" id="cot-fb">Enter your answer and click Check.</div>
+    </div>
+  </div>
+
+  <!-- ========== MODULE 3: TRIG FUNCTIONS ========== -->
+  <div id="panel-fn" class="panel">
+    <div class="section-label">Module 3 — Trig Functions on the Unit Circle</div>
+    <p class="intro">At angle θ, the terminal point on the unit circle is <strong>(cos θ, sin θ)</strong>. All six trig functions are derived from these two coordinates. Toggle a function, then drag the slider to see it live.</p>
+
+    <div class="pill-row">
+      <span class="pill active-pill" onclick="setFn('sin',this)">sin</span>
+      <span class="pill" onclick="setFn('cos',this)">cos</span>
+      <span class="pill" onclick="setFn('tan',this)">tan</span>
+      <span class="pill" onclick="setFn('csc',this)">csc</span>
+      <span class="pill" onclick="setFn('sec',this)">sec</span>
+      <span class="pill" onclick="setFn('cot',this)">cot</span>
+    </div>
+
+    <div class="controls">
+      <label>Angle θ</label>
+      <input type="range" min="0" max="360" value="45" id="fn-slider" oninput="drawFn()">
+      <span class="val-badge" id="fn-deg">45°</span>
+    </div>
+
+    <div class="two-col">
+      <div class="graph-wrap"><canvas id="fn-circle" height="280"></canvas></div>
+      <div class="graph-wrap"><canvas id="fn-wave" height="280"></canvas></div>
+    </div>
+
+    <div class="info-grid" style="margin-top:0.75rem;">
+      <div class="info-card"><div class="ic-label">Function</div><div class="ic-val" id="fn-name">sin θ</div></div>
+      <div class="info-card"><div class="ic-label">Definition</div><div class="ic-val" id="fn-def" style="font-size:13px">y / r</div></div>
+      <div class="info-card"><div class="ic-label">Value at θ</div><div class="ic-val" id="fn-val">0.707</div></div>
+      <div class="info-card"><div class="ic-label">Positive in</div><div class="ic-val" id="fn-sign" style="font-size:12px">Q I, II</div></div>
+    </div>
+
+    <div style="margin-top:1.25rem;">
+      <div class="section-label">Special values</div>
+      <div class="spec-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>θ</th><th>sin θ</th><th>cos θ</th><th>tan θ</th>
+            </tr>
+          </thead>
+          <tbody id="spec-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODULE 4: TRIG EQUATIONS ========== -->
+  <div id="panel-eq" class="panel">
+    <div class="section-label">Module 4 — Solving Trig Equations</div>
+    <p class="intro">Trig equations have <strong>infinitely many solutions</strong> because trig functions are periodic. The strategy: isolate the function, find the reference angle, use ASTC to find all solutions in [0°, 360°), then add the period for the general solution.</p>
+
+    <div class="pill-row" id="eq-pills">
+      <span class="pill active-pill" onclick="setEq(0,this)">sin x = ½</span>
+      <span class="pill" onclick="setEq(1,this)">cos x = −√2/2</span>
+      <span class="pill" onclick="setEq(2,this)">tan x = 1</span>
+      <span class="pill" onclick="setEq(3,this)">2sin x − 1 = 0</span>
+      <span class="pill" onclick="setEq(4,this)">cos²x = ¾</span>
+    </div>
+
+    <div id="eq-display" class="eq-display"></div>
+
+    <div style="margin-top:1.25rem;">
+      <div class="section-label">Step-by-step solution</div>
+      <div id="eq-steps"></div>
+    </div>
+
+    <div style="margin-top:1.75rem;">
+      <div class="section-label">5-step strategy</div>
+      <div class="step-row"><div class="step-num">1</div><div class="step-text">Isolate the trig function — get it alone on one side (sin x = k, cos x = k, etc.)</div></div>
+      <div class="step-row"><div class="step-num">2</div><div class="step-text">Find the <strong>reference angle</strong>: θ' = arcsin|k|, arccos|k|, or arctan|k|</div></div>
+      <div class="step-row"><div class="step-num">3</div><div class="step-text">Use <strong>ASTC</strong> to identify which quadrants give the correct sign for your function</div></div>
+      <div class="step-row"><div class="step-num">4</div><div class="step-text">Write all solutions in [0°, 360°) using θ' and the patterns 180° ± θ' and 360° − θ'</div></div>
+      <div class="step-row"><div class="step-num">5</div><div class="step-text">Add the <strong>period</strong> for the general solution: sin/cos → + 360°n, tan → + 180°n</div></div>
+
+      <div class="astc-box">
+        <div class="astc-title">ASTC memory aid — "All Students Take Calculus"</div>
+        <div class="astc-body">Q I: <strong>A</strong>ll functions positive · Q II: <strong>S</strong>in (and csc) positive · Q III: <strong>T</strong>an (and cot) positive · Q IV: <strong>C</strong>os (and sec) positive</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Trigonometry Kit · Interactive learning · All modules work offline</footer>
+
+<script>
+const TAU = Math.PI * 2;
+const toRad = d => d * Math.PI / 180;
+
+function isDark() {
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function clr(light, dark) { return isDark() ? dark : light; }
+
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || canvas.parentElement.clientWidth || 600;
+  const h = parseInt(canvas.getAttribute('height')) || 300;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return [ctx, w, h];
+}
+
+// ===================== PANEL SWITCHING =====================
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(() => {
+    if (id === 'ref') drawRef();
+    if (id === 'cot') drawCot();
+    if (id === 'fn') drawFn();
+    if (id === 'eq') renderEq();
+  }, 30);
+}
+
+// ===================== MODULE 1: REFERENCE ANGLES =====================
+function drawRef() {
+  const deg = +document.getElementById('ref-slider').value;
+  document.getElementById('ref-deg').textContent = deg + '°';
+  document.getElementById('ref-theta').textContent = deg + '°';
+
+  const rad = toRad(deg);
+  let quad, formula, refAngle;
+  if (deg <= 90)        { quad = 'I';   formula = "θ' = θ";       refAngle = deg; }
+  else if (deg <= 180)  { quad = 'II';  formula = "180° − θ";     refAngle = 180 - deg; }
+  else if (deg <= 270)  { quad = 'III'; formula = "θ − 180°";     refAngle = deg - 180; }
+  else                  { quad = 'IV';  formula = "360° − θ";     refAngle = 360 - deg; }
+
+  document.getElementById('ref-quad').textContent = quad;
+  document.getElementById('ref-refval').textContent = refAngle + '°';
+  document.getElementById('ref-formula').textContent = formula;
+
+  const c = document.getElementById('ref-canvas');
+  const [ctx, W, H] = setupCanvas(c);
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.37;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const axisColor = clr('rgba(0,0,0,0.18)', 'rgba(255,255,255,0.18)');
+  const circleColor = clr('rgba(0,0,0,0.08)', 'rgba(255,255,255,0.08)');
+  const textColor = clr('#888', '#666');
+
+  // Unit circle
+  ctx.strokeStyle = circleColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+
+  // Axes
+  ctx.strokeStyle = axisColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - R - 18, cy); ctx.lineTo(cx + R + 18, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - R - 18); ctx.lineTo(cx, cy + R + 18); ctx.stroke();
+
+  const px = cx + R * Math.cos(-rad);
+  const py = cy + R * Math.sin(-rad);
+
+  // x-axis dashed line to point
+  ctx.strokeStyle = clr('#B5D4F4', '#378ADD') + '99';
+  ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Reference angle arc fill
+  const refRad = toRad(refAngle);
+  ctx.fillStyle = clr('rgba(55,138,221,0.10)', 'rgba(55,138,221,0.18)');
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, R * 0.32, 0, -refRad, refRad <= 0);
+  ctx.closePath(); ctx.fill();
+
+  // θ arc
+  ctx.strokeStyle = clr('#185FA5', '#378ADD');
+  ctx.lineWidth = 2; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, R * 0.2, 0, -rad, deg > 180);
+  ctx.stroke();
+
+  // Terminal side
+  ctx.strokeStyle = clr('#185FA5', '#378ADD');
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+  // Point
+  ctx.fillStyle = clr('#185FA5', '#378ADD');
+  ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.fill();
+
+  // Labels
+  ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = textColor;
+  ctx.fillText('0°',   cx + R + 14, cy - 5);
+  ctx.fillText('90°',  cx + 4,      cy - R - 8);
+  ctx.fillText('180°', cx - R - 16, cy - 5);
+  ctx.fillText('270°', cx + 4,      cy + R + 14);
+
+  ctx.fillStyle = clr('#185FA5', '#378ADD');
+  ctx.font = '13px sans-serif';
+  const labelX = px + (px > cx ? 22 : -22);
+  const labelY = py + (py > cy ? 18 : -10);
+  ctx.fillText("θ' = " + refAngle + "°", labelX, labelY);
+}
+
+// ===================== MODULE 2: COTERMINAL ANGLES =====================
+let cotQ = -45;
+
+function newCotQ() {
+  const angles = [-315, -270, -225, -180, -135, -90, -45, -30, 410, 390, 450, 480, -60, -120];
+  cotQ = angles[Math.floor(Math.random() * angles.length)];
+  document.getElementById('cot-qval').textContent = cotQ + '°';
+  document.getElementById('cot-ans').value = '';
+  const fb = document.getElementById('cot-fb');
+  fb.textContent = 'Enter your answer and click Check.';
+  fb.className = 'feedback empty';
+}
+
+function checkCot() {
+  const ans = +document.getElementById('cot-ans').value;
+  const std = ((cotQ % 360) + 360) % 360;
+  const ansStd = ((ans % 360) + 360) % 360;
+  const valid = Math.abs(ansStd - std) < 1 && ans > 0;
+  const fb = document.getElementById('cot-fb');
+  if (valid) {
+    fb.textContent = '✓ Correct! ' + ans + '° is coterminal with ' + cotQ + '°. Both point to the same terminal side.';
+    fb.className = 'feedback correct';
+  } else {
+    const hint = std === 0 ? 360 : std;
+    fb.textContent = '✗ Not quite. Hint: keep adding 360° until the angle is positive. The standard answer is ' + hint + '°.';
+    fb.className = 'feedback wrong';
+  }
+}
+
+function drawCot() {
+  const deg = +document.getElementById('cot-slider').value;
+  document.getElementById('cot-deg').textContent = deg + '°';
+  document.getElementById('cot-base').textContent = deg + '°';
+  document.getElementById('cot-plus').textContent = (deg + 360) + '°';
+  document.getElementById('cot-minus').textContent = (deg - 360) + '°';
+  const std = ((deg % 360) + 360) % 360;
+  document.getElementById('cot-std').textContent = std + '°';
+
+  const c = document.getElementById('cot-canvas');
+  const [ctx, W, H] = setupCanvas(c);
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.37;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const axisColor = clr('rgba(0,0,0,0.18)', 'rgba(255,255,255,0.18)');
+  const circleColor = clr('rgba(0,0,0,0.08)', 'rgba(255,255,255,0.08)');
+  const textColor = clr('#888', '#666');
+
+  ctx.strokeStyle = circleColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = axisColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - R - 18, cy); ctx.lineTo(cx + R + 18, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - R - 18); ctx.lineTo(cx, cy + R + 18); ctx.stroke();
+
+  const stdRad = toRad(std);
+  const sx = cx + R * Math.cos(-stdRad);
+  const sy = cy + R * Math.sin(-stdRad);
+
+  // Arc showing rotation
+  ctx.strokeStyle = clr('rgba(59,109,17,0.35)', 'rgba(99,153,34,0.45)');
+  ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+  const totalRad = toRad(Math.abs(deg));
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.55, 0, -toRad(deg), deg < 0);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Terminal side
+  ctx.strokeStyle = clr('#3B6D11', '#639922');
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sx, sy); ctx.stroke();
+  ctx.fillStyle = clr('#3B6D11', '#639922');
+  ctx.beginPath(); ctx.arc(sx, sy, 5, 0, TAU); ctx.fill();
+
+  ctx.fillStyle = textColor; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0°', cx + R + 14, cy - 5); ctx.fillText('90°', cx + 4, cy - R - 8);
+  ctx.fillText('180°', cx - R - 16, cy - 5); ctx.fillText('270°', cx + 4, cy + R + 14);
+  ctx.fillStyle = clr('#3B6D11', '#639922');
+  ctx.font = '12px sans-serif';
+  ctx.fillText(deg + '°, ' + (deg + 360) + '°, ' + (deg - 360) + '° → same side', cx, cy + R + 28);
+}
+
+// ===================== MODULE 3: TRIG FUNCTIONS =====================
+let currentFn = 'sin';
+
+const fnMeta = {
+  sin: { def: 'y / r',   sign: 'Q I, II',   color: [clr('#185FA5','#378ADD'), clr('#185FA5','#378ADD')] },
+  cos: { def: 'x / r',   sign: 'Q I, IV',   color: [clr('#3B6D11','#639922'), clr('#3B6D11','#639922')] },
+  tan: { def: 'y / x',   sign: 'Q I, III',  color: [clr('#BA7517','#EF9F27'), clr('#BA7517','#EF9F27')] },
+  csc: { def: 'r / y',   sign: 'Q I, II',   color: [clr('#534AB7','#7F77DD'), clr('#534AB7','#7F77DD')] },
+  sec: { def: 'r / x',   sign: 'Q I, IV',   color: [clr('#993C1D','#D85A30'), clr('#993C1D','#D85A30')] },
+  cot: { def: 'x / y',   sign: 'Q I, III',  color: [clr('#0F6E56','#1D9E75'), clr('#0F6E56','#1D9E75')] },
+};
+
+const specAngles = [
+  { deg:0,   sin:'0',     cos:'1',     tan:'0' },
+  { deg:30,  sin:'1/2',   cos:'√3/2',  tan:'√3/3' },
+  { deg:45,  sin:'√2/2',  cos:'√2/2',  tan:'1' },
+  { deg:60,  sin:'√3/2',  cos:'1/2',   tan:'√3' },
+  { deg:90,  sin:'1',     cos:'0',     tan:'undef.' },
+  { deg:120, sin:'√3/2',  cos:'−1/2',  tan:'−√3' },
+  { deg:135, sin:'√2/2',  cos:'−√2/2', tan:'−1' },
+  { deg:150, sin:'1/2',   cos:'−√3/2', tan:'−√3/3' },
+  { deg:180, sin:'0',     cos:'−1',    tan:'0' },
+  { deg:210, sin:'−1/2',  cos:'−√3/2', tan:'√3/3' },
+  { deg:270, sin:'−1',    cos:'0',     tan:'undef.' },
+  { deg:360, sin:'0',     cos:'1',     tan:'0' },
+];
+
+function getFnVal(fn, deg) {
+  const r = toRad(deg);
+  const s = Math.sin(r), c = Math.cos(r);
+  switch(fn) {
+    case 'sin': return s;
+    case 'cos': return c;
+    case 'tan': return Math.abs(c) < 0.005 ? null : s/c;
+    case 'csc': return Math.abs(s) < 0.005 ? null : 1/s;
+    case 'sec': return Math.abs(c) < 0.005 ? null : 1/c;
+    case 'cot': return Math.abs(s) < 0.005 ? null : c/s;
+  }
+}
+
+function getFnColor() {
+  const m = fnMeta[currentFn];
+  return isDark() ? m.color[1] : m.color[0];
+}
+
+function setFn(fn, el) {
+  currentFn = fn;
+  document.querySelectorAll('#panel-fn .pill').forEach(p => p.classList.remove('active-pill'));
+  el.classList.add('active-pill');
+  drawFn();
+}
+
+function drawFn() {
+  const deg = +document.getElementById('fn-slider').value;
+  document.getElementById('fn-deg').textContent = deg + '°';
+  const m = fnMeta[currentFn];
+  document.getElementById('fn-name').textContent = currentFn + ' θ';
+  document.getElementById('fn-def').textContent = m.def;
+  document.getElementById('fn-sign').textContent = m.sign;
+  const val = getFnVal(currentFn, deg);
+  document.getElementById('fn-val').textContent = val === null ? 'undefined' : val.toFixed(4);
+  buildSpecTable();
+  drawCircle(deg);
+  drawWave(deg);
+}
+
+function buildSpecTable() {
+  const tbody = document.getElementById('spec-table');
+  tbody.innerHTML = specAngles.map(a => `
+    <tr>
+      <td>${a.deg}°</td>
+      <td>${a.sin}</td>
+      <td>${a.cos}</td>
+      <td>${a.tan}</td>
+    </tr>`).join('');
+}
+
+function drawCircle(deg) {
+  const color = getFnColor();
+  const c = document.getElementById('fn-circle');
+  const [ctx, W, H] = setupCanvas(c);
+  const cx = W/2, cy = H/2, R = Math.min(W,H)*0.36;
+
+  ctx.clearRect(0,0,W,H);
+  const axisColor = clr('rgba(0,0,0,0.18)','rgba(255,255,255,0.18)');
+  const circleColor = clr('rgba(0,0,0,0.08)','rgba(255,255,255,0.08)');
+  const textColor = clr('#999','#555');
+
+  ctx.strokeStyle = circleColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.stroke();
+  ctx.strokeStyle = axisColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx-R-10,cy); ctx.lineTo(cx+R+10,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy-R-10); ctx.lineTo(cx,cy+R+10); ctx.stroke();
+
+  const rad = toRad(deg);
+  const px = cx + R*Math.cos(-rad), py = cy + R*Math.sin(-rad);
+
+  // Geometric segment for current function
+  if (currentFn === 'sin' || currentFn === 'csc') {
+    ctx.strokeStyle = color + '66'; ctx.lineWidth = 2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(px,cy); ctx.lineTo(px,py); ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (currentFn === 'cos' || currentFn === 'sec') {
+    ctx.strokeStyle = color + '66'; ctx.lineWidth = 2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(cx,py); ctx.lineTo(px,py); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Radius line
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(px,py,5,0,TAU); ctx.fill();
+
+  ctx.fillStyle = textColor; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0°', cx+R+12, cy-4); ctx.fillText('90°', cx+3, cy-R-6);
+  ctx.fillText('180°', cx-R-14, cy-4); ctx.fillText('270°', cx+3, cy+R+14);
+  ctx.fillStyle = color; ctx.font = '11px sans-serif';
+  ctx.fillText('(' + Math.cos(rad).toFixed(2) + ', ' + Math.sin(rad).toFixed(2) + ')', cx, cy+R+26);
+}
+
+function drawWave(deg) {
+  const color = getFnColor();
+  const c = document.getElementById('fn-wave');
+  const [ctx, W, H] = setupCanvas(c);
+  const mx = 28, my = 20, pw = W-mx-16, ph = H-my-28;
+  const midY = my + ph/2, amp = ph*0.37;
+
+  ctx.clearRect(0,0,W,H);
+  const gridColor = clr('rgba(0,0,0,0.06)','rgba(255,255,255,0.06)');
+  const axisColor = clr('rgba(0,0,0,0.18)','rgba(255,255,255,0.18)');
+  const textColor = clr('#999','#555');
+
+  ctx.strokeStyle = axisColor; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(mx,midY); ctx.lineTo(mx+pw,midY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx,my+ph); ctx.stroke();
+
+  [0,90,180,270,360].forEach(d => {
+    const x = mx + pw*(d/360);
+    ctx.strokeStyle = gridColor; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(x,my); ctx.lineTo(x,my+ph); ctx.stroke();
+    ctx.fillStyle = textColor; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(d+'°', x, my+ph+14);
+  });
+
+  // Wave
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  let prevNull = true;
+  for (let d = 0; d <= 360; d += 1) {
+    const v = getFnVal(currentFn, d);
+    const x = mx + pw*(d/360);
+    if (v === null || Math.abs(v) > 5) { prevNull = true; ctx.stroke(); ctx.beginPath(); continue; }
+    const y = midY - amp * Math.max(-2.5, Math.min(2.5, v));
+    if (prevNull) { ctx.beginPath(); ctx.moveTo(x,y); prevNull = false; }
+    else { ctx.lineTo(x,y); }
+  }
+  ctx.stroke();
+
+  // Marker
+  const markerX = mx + pw*(deg/360);
+  const markerV = getFnVal(currentFn, deg);
+  if (markerV !== null && Math.abs(markerV) <= 5) {
+    const markerY = midY - amp*Math.max(-2.5,Math.min(2.5,markerV));
+    ctx.strokeStyle = axisColor; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(markerX,my); ctx.lineTo(markerX,my+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(markerX,markerY,5,0,TAU); ctx.fill();
+  }
+  ctx.fillStyle = color; ctx.font='11px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('y = ' + currentFn + '(θ)', mx+4, my+12);
+}
+
+// ===================== MODULE 4: TRIG EQUATIONS =====================
+let currentEq = 0;
+
+const equations = [
+  {
+    label: 'sin x = 1/2',
+    steps: [
+      'The reference angle is arcsin(1/2) = <strong>30°</strong>.',
+      'sin is positive in <strong>Q I and Q II</strong> (ASTC: "Sin positive").',
+      'Q I: x = <strong>30°</strong>. Q II: x = 180° − 30° = <strong>150°</strong>.',
+      'General solution: <strong>x = 30° + 360°n</strong> and <strong>x = 150° + 360°n</strong>, n ∈ ℤ.'
+    ]
+  },
+  {
+    label: 'cos x = −√2/2 ≈ −0.707',
+    steps: [
+      'Reference angle: arccos(√2/2) = <strong>45°</strong> (use the absolute value).',
+      'cos is negative in <strong>Q II and Q III</strong>.',
+      'Q II: x = 180° − 45° = <strong>135°</strong>. Q III: x = 180° + 45° = <strong>225°</strong>.',
+      'General: <strong>x = 135° + 360°n</strong> and <strong>x = 225° + 360°n</strong>, n ∈ ℤ.'
+    ]
+  },
+  {
+    label: 'tan x = 1',
+    steps: [
+      'Reference angle: arctan(1) = <strong>45°</strong>.',
+      'tan is positive in <strong>Q I and Q III</strong>.',
+      'Q I: x = <strong>45°</strong>. Q III: x = 180° + 45° = <strong>225°</strong>.',
+      'General: <strong>x = 45° + 180°n</strong>, n ∈ ℤ (tan repeats every 180°).'
+    ]
+  },
+  {
+    label: '2sin x − 1 = 0',
+    steps: [
+      'Isolate: 2sin x = 1, so <strong>sin x = 1/2</strong>.',
+      'Reference angle: arcsin(1/2) = <strong>30°</strong>.',
+      'sin > 0 in <strong>Q I and Q II</strong>.',
+      'Solutions: x = <strong>30°</strong> and x = <strong>150°</strong>. General: + 360°n, n ∈ ℤ.'
+    ]
+  },
+  {
+    label: 'cos²x = 3/4',
+    steps: [
+      'Take square root both sides: cos x = <strong>±√3/2</strong>.',
+      'Reference angle: arccos(√3/2) = <strong>30°</strong>.',
+      'cos x = +√3/2 → Q I (30°) and Q IV (330°). cos x = −√3/2 → Q II (150°) and Q III (210°).',
+      'Four solutions in [0°, 360°): <strong>30°, 150°, 210°, 330°</strong>. General: + 360°n, n ∈ ℤ.'
+    ]
+  }
+];
+
+function setEq(i, el) {
+  currentEq = i;
+  document.querySelectorAll('#eq-pills .pill').forEach(p => p.classList.remove('active-pill'));
+  el.classList.add('active-pill');
+  renderEq();
+}
+
+function renderEq() {
+  const eq = equations[currentEq];
+  document.getElementById('eq-display').textContent = eq.label;
+  document.getElementById('eq-steps').innerHTML = eq.steps.map((s,i) => `
+    <div class="step-row">
+      <div class="step-num">${i+1}</div>
+      <div class="step-text">${s}</div>
+    </div>`).join('');
+}
+
+// ===================== INIT =====================
+window.addEventListener('load', () => {
+  drawRef();
+  drawCot();
+  buildSpecTable();
+  drawFn();
+  renderEq();
+});
+
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.panel.active').id;
+  if (active === 'panel-ref') drawRef();
+  if (active === 'panel-cot') drawCot();
+  if (active === 'panel-fn') drawFn();
+});
+</script>
+</body>
+</html>
